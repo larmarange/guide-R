@@ -1,6 +1,6 @@
 # Analyse de séquences {#sec-analyse-sequences}
 
-Dans ce chapitre, nous ferons une rapide introduction pratique à l'analyse de séquences, en mobilisant différents outils et fonctions déjà évoquées sur *guide-R*. Pour une présentation plus avancée et un cadrage théorique, on se référera à l'ouvrage de Nicolas Robette, [*L’analyse statistique des trajectoires*](https://books.openedition.org/ined/16670), édité en 2021 par l'Ined dans la collection *Méthodes et savoirs* et disponible en ligne en accès freemium (\<<https://books.openedition.org/ined/16670>\>). D'autres ressources utiles sont indiquées en fin de chapitre.
+Dans ce chapitre, nous ferons une rapide introduction pratique à l'analyse de séquences, en mobilisant différents outils et fonctions déjà évoquées sur *guide-R*. Pour une présentation plus avancée et un cadrage théorique, on se référera à l'ouvrage de Nicolas Robette, [*L'analyse statistique des trajectoires*](https://books.openedition.org/ined/16670), édité en 2021 par l'Ined dans la collection *Méthodes et savoirs* et disponible en ligne en accès freemium (\<<https://books.openedition.org/ined/16670>\>). D'autres ressources utiles sont indiquées en fin de chapitre.
 
 De manière générale et simplifiée, l'analyse de séquences considère la trajectoire d'un individu comme une succession d'états[^analyse-sequences-1] selon un pas de temps déterminé. Par exemple, le statut matrimonial d'un individu mesuré année après année pendant 15 ans pourrait être représenté comme la séquence `C-C-C-RC-RC-M-M-M-M-M-D-D-D-M-M` qui peut se lire ainsi : célibataire (C) pendant trois ans, puis en relation cohabitante (RC) pendant deux ans, marié (M) pendant cinq ans, divorcé (D) pendant trois ans et enfin remarié pendant deux ans.
 
@@ -144,7 +144,7 @@ seq <-
   )
 ```
 
-Si, comme nous, nous avons nos données dans un format long, nous pouvons aisément les transformer au format STS attendu par `TraMineR::seqdef()` grâce à la fonction `TraMineR::seqformat()`. En effet, notre format long est une variante du format SPELL qui est le nom utilisé par `{TraMineR}` d'un format périodique ou chaque ligne est définie par une variable indiquant le début de la période et une variable indiquant la fin de la période. Il nous suffit en effet d'indiquer la variable *age* comme correspondant à la fois au début et à la fin de chaque période. Ici, nous allons utiliser notre nouvelle variable *statut_pro2*, ce qui nous permet de ne plus avoir besoin de noms courts.
+Si, comme nous, nous avons nos données dans un format long, nous pouvons aisément les transformer au format STS attendu par `TraMineR::seqdef()` grâce à la fonction `TraMineR::seqformat()`. En effet, notre format long est une variante du format SPELL qui est le nom utilisé par `{TraMineR}` d'un format périodique où chaque ligne est définie par une variable indiquant le début de la période et une variable indiquant la fin de la période. Il nous suffit en effet d'indiquer la variable *age* comme correspondant à la fois au début et à la fin de chaque période. Ici, nous allons utiliser notre nouvelle variable *statut_pro2*, ce qui nous permet de ne plus avoir besoin de noms courts.
 
 ```{r}
 seq <-
@@ -192,11 +192,11 @@ Comme dans le cadre d'une classification ascendante hiérarchique (cf. @sec-clas
 
 Il existe de nombreux types de distances différents, chacun ayant ses avantages et ses inconvénients. La lecture du chapitre [Mesurer la dissemblance entre trajectoires](https://books.openedition.org/ined/16710) de l'ouvrage de Nicolas Robette est ici fortement conseillée. On pourra également se référer à [cet article (en anglais)](https://doi.org/10.1111/rssa.12125) de Matthias Studer et Gilbert Ritschard.
 
-L'approche usuelle en analyse de séquences est l'appariement optimal ou *optimal matching*. Cette méthode consiste, pour chaque paire de séquences, à compter le nombre minimal de modifications (substitutions, suppressions, insertions) qu’il faut faire subir à l’une des séquences pour obtenir l’autre. On peut considérer que chaque modification est équivalente, mais il est aussi possible de prendre en compte le fait que les distances entre les différents états n’ont pas toutes la même <q>valeur</q> (par exemple, la distance sociale entre emploi à temps plein et chômage est plus grande qu’entre emploi à temps plein et emploi à temps partiel), en assignant aux différentes modifications des coûts distincts. C'est notamment pertinent si l'on peut ordonner les différents statuts.
+L'approche usuelle en analyse de séquences est l'appariement optimal ou *optimal matching*. Cette méthode consiste, pour chaque paire de séquences, à compter le nombre minimal de modifications (substitutions, suppressions, insertions) qu'il faut faire subir à l'une des séquences pour obtenir l'autre. On peut considérer que chaque modification est équivalente, mais il est aussi possible de prendre en compte le fait que les distances entre les différents états n'ont pas toutes la même <q>valeur</q> (par exemple, la distance sociale entre emploi à temps plein et chômage est plus grande qu'entre emploi à temps plein et emploi à temps partiel), en assignant aux différentes modifications des coûts distincts. C'est notamment pertinent si l'on peut ordonner les différents statuts.
 
 Dans le cas général, on considérera que les coûts de substitution sont identiques entre tous les statuts et, en pratique, on les fixera à 2. Reste à déterminer les coûts d'insertion/suppression (*indel*) d'un statut en début ou en fin de ligne. Selon, [Nicolas Robette](https://books.openedition.org/ined/16710#para-39) :
 
-> le choix des coûts revient à positionner le curseur entre \[deux cas limites\], selon que l’on privilégie la contemporanéité des situations ou la présence de sous-séquences communes ([Lesnard et de Saint Pol, 2009](http://dx.doi.org/10.1177/075910630609000103)), la temporalité ou l’ordre au sein des trajectoires. Avec un coût de substitution unique, fixer le coût *indel* aux trois quarts de la valeur du coût de substitution est une solution médiane ([Robette et Bry, 2012](http://dx.doi.org/10.1177/0759106312454635)).
+> le choix des coûts revient à positionner le curseur entre \[deux cas limites\], selon que l'on privilégie la contemporanéité des situations ou la présence de sous-séquences communes ([Lesnard et de Saint Pol, 2009](http://dx.doi.org/10.1177/075910630609000103)), la temporalité ou l'ordre au sein des trajectoires. Avec un coût de substitution unique, fixer le coût *indel* aux trois quarts de la valeur du coût de substitution est une solution médiane ([Robette et Bry, 2012](http://dx.doi.org/10.1177/0759106312454635)).
 
 Avec des coûts de substitution constants et égaux à 2, la solution médiane pour le coût *indel* est donc de 1,5.
 
@@ -251,7 +251,7 @@ arbre |>
   guideR::plot_inertia_from_tree()
 ```
 
-L'un des auteurs de `{TraMineR}`, Mathias Studer, a développé le package `{WeightedCluster}` proposant plusieurs indicateurs pour comparer différents partitionnement. Pour cela, on aura recours à la fonction `WeightedCluster::as.clustrange()`. La fonction `summary()` permet d'avoir une synthèse des résultats.
+L'un des auteurs de `{TraMineR}`, Matthias Studer, a développé le package `{WeightedCluster}` proposant plusieurs indicateurs pour comparer différents partitionnement. Pour cela, on aura recours à la fonction `WeightedCluster::as.clustrange()`. La fonction `summary()` permet d'avoir une synthèse des résultats.
 
 ```{r}
 clusters <- 
@@ -319,7 +319,7 @@ d <-
 
 Le package `{TraMineR}` fournit plusieurs fonctions graphiques pour décrire les différentes séquences. Le package `{ggseqplot}` propose les mêmes représentations graphiques mais en ayant recours à `{ggplot2}`, permettant ainsi des personnalisations additionnelles des graphiques après leur génération.
 
-Les chronogrammes (*state distribution plots*) présentent une série de coupes transversales : pour chaque âge, on a les proportions d’individus de la classe dans les différentes situations. Ce graphique s’obtient avec `TraMineR::seqdplot()` ou `ggseqplot::ggseqdplot()`. Il est possible de lui passer nos classes via l'argument `group` afin de générer un graphique par sous-groupe.
+Les chronogrammes (*state distribution plots*) présentent une série de coupes transversales : pour chaque âge, on a les proportions d'individus de la classe dans les différentes situations. Ce graphique s'obtient avec `TraMineR::seqdplot()` ou `ggseqplot::ggseqdplot()`. Il est possible de lui passer nos classes via l'argument `group` afin de générer un graphique par sous-groupe.
 
 ```{r}
 seq |> 
@@ -341,7 +341,7 @@ seq |> seqIplot(group = typo)
 seq |> ggseqiplot(group = typo)
 ```
 
-Il est possible de trier les séquences pour rendre les tapis plus lisibles, par exemple par *multidimensional scaling* à l’aide de la fonction `stats::cmdscale()` appliquée à notre matrice de distance.
+Il est possible de trier les séquences pour rendre les tapis plus lisibles, par exemple par *multidimensional scaling* à l'aide de la fonction `stats::cmdscale()` appliquée à notre matrice de distance.
 
 ```{r}
 ordre <- cmdscale(md, k = 1)[, 1]
@@ -376,7 +376,7 @@ d |>
   )
 ```
 
-On peut aussi visualiser avec `TraMineR::seqmsplot()` ou `ggseqplot::ggseqmsplot()` l’état modal ou *modal state* (celui qui correspond au plus grand nombre de séquences de la classe) à chaque âge, la hauteur des barres correspondant à la fréquence de l'état modal à chaque âge.
+On peut aussi visualiser avec `TraMineR::seqmsplot()` ou `ggseqplot::ggseqmsplot()` l'état modal ou *modal state* (celui qui correspond au plus grand nombre de séquences de la classe) à chaque âge, la hauteur des barres correspondant à la fréquence de l'état modal à chaque âge.
 
 ```{r}
 seq |> ggseqmsplot(group = typo)
@@ -388,7 +388,7 @@ On peut également représenter avec `TraMineR::seqmtplot()` ou `ggseqplot::ggse
 seq |> ggseqmtplot(group = typo)
 ```
 
-La distance des séquences d’une classe au centre de cette classe s'obtient avec `TraMineR::disscenter()`. En calculant la moyenne par classe, cela nous permet de mesurer plus précisément l’homogénéité des classes. Une classe plus homogène aura en moyenne une distance au centre de la classe plus faible.
+La distance des séquences d'une classe au centre de cette classe s'obtient avec `TraMineR::disscenter()`. En calculant la moyenne par classe, cela nous permet de mesurer plus précisément l'homogénéité des classes. Une classe plus homogène aura en moyenne une distance au centre de la classe plus faible.
 
 ```{r}
 tibble(
@@ -407,7 +407,7 @@ Les mêmes moyennes peuvent s'obtenir plus facilement avec `TraMineR::dissassoc(
 dissassoc(md, typo)
 ```
 
-L’entropie transversale décrit l’évolution de l’homogénéité de la classe. Pour un âge donné, une entropie proche de 0 signifie que tous les individus de la classe (ou presque) sont dans la même situation. À l’inverse, l’entropie est de 1 si les individus sont dispersés dans toutes les situations. Ce type de graphique produit par `TraMineR::seqHtplot()` ou `ggseqplot::ggseqeplot()` peut être pratique pour localiser les moments de transition.
+L'entropie transversale décrit l'évolution de l'homogénéité de la classe. Pour un âge donné, une entropie proche de 0 signifie que tous les individus de la classe (ou presque) sont dans la même situation. À l'inverse, l'entropie est de 1 si les individus sont dispersés dans toutes les situations. Ce type de graphique produit par `TraMineR::seqHtplot()` ou `ggseqplot::ggseqeplot()` peut être pratique pour localiser les moments de transition.
 
 ```{r}
 seq |> seqHtplot(group = typo)
@@ -428,14 +428,14 @@ L'analyse de séquences est présentée sur YouTube dans le [webin-R #16](https:
 
 ## Lectures complémentaires
 
--   [*L’analyse statistique des trajectoires*](https://books.openedition.org/ined/16670) par Nicolas Robette, Collection : Méthodes et savoirs n°12, éditions de l'Ined, 2021 (accès freemium).
+-   [*L'analyse statistique des trajectoires*](https://books.openedition.org/ined/16670) par Nicolas Robette, Collection : Méthodes et savoirs n°12, éditions de l'Ined, 2021 (accès freemium).
 
 -   [*Tutoriel d'analyse de séquences*](https://nakala.fr/10.34847/nkl.bdccx20o) par Nicolas Robette (doi : [10.34847/nkl.bdccx20o](https://doi.org/10.34847/nkl.bdccx20o))
 
--   [*L’analyse de séquences : une introduction avec le logiciel R et le package TraMineR*](https://quanti.hypotheses.org/686), par Nicolas Robette, carnet Quanti sur Hyoptheses.org, 2012.
+-   [*L'analyse de séquences : une introduction avec le logiciel R et le package TraMineR*](https://quanti.hypotheses.org/686), par Nicolas Robette, carnet Quanti sur Hyoptheses.org, 2012.
 
 -   [*Explorer et décrire les parcours de vie : les typologies de trajectoires*](https://www.ceped.org/fr/publications-ressources/archives-des-editions-du-ceped/les-clefs-pour/article/explorer-et-decrire-les-parcours) par Nicolas Robette, collection Les clefs pour, éditions du Ceped, 2011 (en accès libre).
 
--   [*Mining sequence data in R with the TraMineR package: A user’s guide*](https://mephisto.unige.ch/pub/TraMineR/doc/TraMineR-Users-Guide.pdf) par Alexis Gabadinho, Gilbert Ritschard, Matthias Studer and Nicolas S. Müller. Il s'agit du guide d'utilisation officiel de `{TraMineR}` et il constitue une solide introduction à l'analyse de séquences.
+-   [*Mining sequence data in R with the TraMineR package: A user's guide*](https://mephisto.unige.ch/pub/TraMineR/doc/TraMineR-Users-Guide.pdf) par Alexis Gabadinho, Gilbert Ritschard, Matthias Studer and Nicolas S. Müller. Il s'agit du guide d'utilisation officiel de `{TraMineR}` et il constitue une solide introduction à l'analyse de séquences.
 
 -   "[What Matters in Differences Between Life Trajectories: A Comparative Review of Sequence Dissimilarity Measures Open Access](https://academic.oup.com/jrsssa/article/179/2/481/7068212)" par Matthias Studer et Gilbert Ritschard, *Journal of the Royal Statistical Society Series A: Statistics in Society*, Volume 179, Issue 2, February 2016, Pages 481–511, <https://doi.org/10.1111/rssa.12125>.
